@@ -1,0 +1,14 @@
+/* Games (Snake + Launcher) und Video */
+const SN={w:20,h:12,s:[],d:[1,0],nd:[1,0],f:[14,6],sc:0,best:0,run:0,over:0};
+function snReset(){SN.s=[[8,6],[7,6],[6,6]];SN.d=[1,0];SN.nd=[1,0];SN.f=[14,6];SN.sc=0;SN.over=0;SN.run=1;snDraw()}
+function snStep(){if(S.scr!=="snake"||!SN.run||SN.over)return;SN.d=SN.nd;const h=[SN.s[0][0]+SN.d[0],SN.s[0][1]+SN.d[1]];if(h[0]<0||h[1]<0||h[0]>=SN.w||h[1]>=SN.h||SN.s.some(c=>c[0]===h[0]&&c[1]===h[1])){SN.over=1;SN.best=Math.max(SN.best,SN.sc);render();return}SN.s.unshift(h);if(h[0]===SN.f[0]&&h[1]===SN.f[1]){SN.sc++;do SN.f=[Math.random()*SN.w|0,Math.random()*SN.h|0];while(SN.s.some(c=>c[0]===SN.f[0]&&c[1]===SN.f[1]))}else SN.s.pop();snDraw()}
+function snDraw(){const c=$("sn");if(!c)return;const x=c.getContext("2d"),k=c.width/SN.w,st=getComputedStyle(document.body),g=n=>st.getPropertyValue(n).trim();x.fillStyle=g("--lcd-0");x.fillRect(0,0,c.width,c.height);x.fillStyle=g("--lcd-3");SN.s.forEach(([a,b])=>x.fillRect(a*k+1,b*k+1,k-2,k-2));x.fillStyle=g("--lcd-2");x.fillRect(SN.f[0]*k+4,SN.f[1]*k+4,k-8,k-8);x.lineWidth=6;x.strokeStyle=g("--lcd-3");x.strokeRect(3,3,c.width-6,c.height-6)}
+document.addEventListener("keydown",e=>{if(S.scr!=="snake"||e.target.closest&&e.target.closest("input,textarea"))return;const m={w:[0,-1],a:[-1,0],s:[0,1],d:[1,0]}[e.key.toLowerCase()];if(!m)return;e.preventDefault();if(m[0]&&SN.d[0]!==-m[0])SN.nd=[m[0],0];if(m[1]&&SN.d[1]!==-m[1])SN.nd=[0,m[1]]});
+setInterval(snStep,130);
+const GM=[["Snake","gamepad"],["Steam-Bibliothek","gamepad"],["Epic Games","gamepad"],["Controller & Bluetooth","gear"]];
+const VID=[["Lokale Datei…","film"],["Spotify","spotify"],["Netflix","netflix"],
+  ["YouTube","youtube"],["Disney+","disney"],["Prime Video","prime"],["Twitch","twitch"]];
+Object.assign(SC,{
+ games:{t:"GAMES",r:()=>list(GM,(x)=>`<span>${ic(x[1])} ${x[0]}</span><span>›</span>`)+`<div class="dim">Steam und Epic starten nur in der Desktop-App.</div>`,ol:"Starten",ok(){if(S.sel===0){snReset();go("snake")}else notify({force:1,ico:"gamepad",t:S.sel===3?"Nur Desktop":"Nur Desktop-App",x:GM[S.sel][0]})},sr:["",noop],nav(x,y){if(y)mv(y,GM.length)}},
+ snake:{t:"SNAKE",r:()=>{setTimeout(snDraw,0);return`<canvas id="sn" width="400" height="240" style="display:block;margin:0 auto;width:250px;height:150px;image-rendering:pixelated"></canvas><div class="c">${SN.over?"Game Over · "+SN.sc+" Punkte":"Punkte "+SN.sc}${SN.best?" · Best "+SN.best:""}</div>`},ol:"Neustart",ok(){snReset();render()},sr:["",noop],nav(x,y){if(x&&SN.d[0]!==-x)SN.nd=[x,0];if(y&&SN.d[1]!==-y)SN.nd=[0,y]}},
+ video:{t:"VIDEO",r:()=>(S.vurl?`<video id="vpl" src="${S.vurl}" controls style="width:100%;max-height:150px;background:#000;border-radius:8px"></video>`:"")+list(VID,(x,i)=>`<span>${ic(i?"film":"clip")} ${x[0]}</span><span>${i?"↗":"›"}</span>`),ol:"Öffnen",ok(){if(S.sel===0)$("vf").click();else openSite(VID[S.sel][1])},sr:["",noop],nav(x,y){if(y)mv(y,VID.length)}}});

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Evil OS</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/device.css">
+<link rel="stylesheet" href="css/lcd.css">
+<link rel="stylesheet" href="css/controls.css">
+<link rel="stylesheet" href="css/dock.css">
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+<div class="fit" id="fit"><div class="dev" id="dev">
+<div class="horn l"></div><div class="horn r"></div>
+<div class="shell" id="shell" data-tauri-drag-region>
+<div class="layer base"></div>
+<svg class="layer innards" viewBox="0 0 960 440" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="rgba(var(--led),.34)" stroke-width="1.6" stroke-linecap="round">
+<g opacity=".9"><path d="M40 90H150V140H220M40 170H110V230M170 300H300M60 340H200V390M720 90H820V140H900M850 170H780V240M660 340H780V390H900M700 300H640"/><rect x="60" y="250" width="70" height="46" rx="6"/><rect x="800" y="250" width="76" height="46" rx="6"/><rect x="380" y="372" width="200" height="44" rx="8"/><path d="M400 394h160M400 382h160M400 406h160"/><circle cx="46" cy="52" r="9"/><circle cx="914" cy="52" r="9"/><circle cx="46" cy="396" r="9"/><circle cx="914" cy="396" r="9"/><path d="M42 52h8M910 52h8M42 396h8M910 396h8"/><path d="M110 60q40 -20 80 0t80 0M690 60q40 -20 80 0t80 0"/><circle cx="232" cy="352" r="22"/><circle cx="232" cy="352" r="12"/><circle cx="728" cy="352" r="22"/><circle cx="728" cy="352" r="12"/></g>
+<g fill="rgba(var(--led),.55)" stroke="none"><circle cx="150" cy="140" r="3"/><circle cx="110" cy="230" r="3"/><circle cx="820" cy="140" r="3"/><circle cx="780" cy="240" r="3"/><circle cx="300" cy="300" r="3"/><circle cx="640" cy="300" r="3"/></g></svg>
+<div class="layer glow"><div class="gl" id="gmus"></div><div class="gl" id="gevt"></div></div>
+<div class="layer plastic"></div>
+<button class="logo" id="logo" aria-label="Optionen öffnen">EVIL OS</button>
+<div class="row3">
+<div class="pod"><div class="cross" role="group" aria-label="Pfeilkreuz mit Enter">
+<button class="k ar up" id="up" aria-label="Hoch"></button><button class="k ar lf" id="lf" aria-label="Links"></button>
+<button class="k ar rt" id="rt" aria-label="Rechts"></button><button class="k ar dn" id="dn" aria-label="Runter"></button>
+<button class="k en" id="en" aria-label="Enter, doppelt für Home"></button></div></div>
+<div class="bezel"><div class="lcd" id="lcd">
+<div class="hdr"><button class="hb" id="hb" hidden aria-label="Home"></button><div class="clk" id="clk"><span class="tm" id="time">--:--</span><svg class="hm" viewBox="0 0 24 24"><path d="M4 11.5 12 4.5l8 7M6.5 10.5V19h11v-8.5"/></svg></div><div class="tick"><div class="mq" id="mq"></div><div class="isl" id="isl"><span class="nt" id="nt"></span></div></div><div class="live" id="live"></div></div>
+<div class="screenbar"><button class="ttl" id="t">Dashboard</button><div id="screen-actions"></div></div>
+<div class="vw" id="vw"><div class="view" id="v"></div><div class="sb" id="sb"><i></i></div></div>
+<div class="soft"><button id="sl" hidden></button><button id="sm" hidden></button><button id="sr" hidden></button></div>
+<div class="qm" id="qm"></div>
+</div></div>
+
+</div>
+<div class="side"><button class="k" id="vu" aria-label="Lauter"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="k" id="vd" aria-label="Leiser"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="k" id="vp" aria-label="Play oder Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button></div>
+<button class="grip" id="gp" aria-label="Tastatur ein- oder ausschieben"></button>
+</div>
+<div class="slot" id="slot"><div class="tray"><div class="dockrow"><div class="launch" id="launch"></div><div class="xd" id="xd"><div class="qg" id="qc"></div><div class="pop" id="pop"><div class="pg" id="pg"></div><div class="pt" id="pt"></div><div id="px"></div><div class="pb"><span id="pl"></span><span id="pr"></span></div></div></div></div></div></div>
+</div></div>
+<div class="hint">Pfeiltasten und Enter bedienen das Steuerkreuz. Das Evil-OS-Logo öffnet das Schnellmenü.</div>
+<input type="file" id="fileIn" accept="audio/*" multiple hidden>
+<input type="file" id="fileTxt" accept=".txt,.md,text/plain" hidden>
+<input type="file" id="vf" accept="video/*" hidden>
+<script src="js/00-core.js"></script>
+<script src="js/10-theme.js"></script>
+<script src="js/20-audio.js"></script>
+<script src="js/30-ui.js"></script>
+<script src="js/50-weather.js"></script>
+<script src="js/51-clock.js"></script>
+<script src="js/52-tools.js"></script>
+<script src="js/60-screens.js"></script>
+<script src="js/61-screens-extra.js"></script>
+<script src="js/62-widgets.js"></script>
+<script src="js/63-games.js"></script>
+<script src="js/64-integrations.js"></script>
+<script src="js/70-render.js"></script>
+<script src="js/90-main.js"></script>
+</body>
+</html>

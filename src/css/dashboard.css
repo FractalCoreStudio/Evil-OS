@@ -1,0 +1,185 @@
+/* Dashboard and screen controls share the active LCD theme. */
+html:not(.native) body { padding-top: 54px; }
+.shell { border-radius: 124px 140px 156px 145px / 126px 120px 170px 174px; }
+.logo { margin-bottom: 12px; }
+.row3 { grid-template-columns: 152px minmax(0, 1fr); padding-right: 44px; }
+.lcd { height: 376px; padding: 0 18px; }
+.lcd::after { opacity: .24; }
+.hdr { gap: 10px; height: 31px; margin-top: 12px; }
+.hdr .tick {
+  height: 28px;
+  color: var(--lcd-2);
+  background: color-mix(in srgb, var(--lcd-1) 23%, var(--lcd-0));
+  padding: 0 10px;
+}
+.mq { padding: 0; animation: none; overflow: hidden; text-overflow: ellipsis; }
+.ti { margin-right: 18px; font-size: .76em; }
+.screenbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 39px;
+  gap: 8px;
+  margin: 4px 0 6px;
+  border-bottom: 1px solid var(--lcd-1);
+}
+.ttl {
+  color: var(--lcd-3);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 1.12em;
+  letter-spacing: -.025em;
+  margin: 0;
+  padding: 0 3px;
+  text-align: left;
+}
+#screen-actions, .connection-actions, .edit-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.screen-button {
+  background: color-mix(in srgb, var(--lcd-1) 25%, var(--lcd-0));
+  border: 1px solid var(--lcd-1);
+  border-radius: 6px;
+  color: var(--lcd-3);
+  cursor: pointer;
+  font: inherit;
+  font-size: .76em;
+  padding: 5px 9px;
+}
+.screen-button:hover, .screen-button[aria-pressed="true"] {
+  background: var(--lcd-2);
+  color: var(--lcd-0);
+}
+.screen-button:disabled { opacity: .48; cursor: default; }
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--lcd-3);
+  outline-offset: -2px;
+}
+.soft {
+  min-height: 26px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--lcd-1) 30%, var(--lcd-0));
+  color: var(--lcd-3);
+  padding: 1px 5px;
+}
+.soft button {
+  flex: 1;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.soft button:hover { background: var(--lcd-2); color: var(--lcd-0); border-radius: 5px; }
+.soft button:first-child { text-align: left; }
+.soft button:last-child { text-align: right; }
+.soft[hidden], button[hidden] { display: none; }
+
+.bento { grid-auto-flow: row; grid-auto-rows: 76px; gap: 8px; }
+.tile {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--lcd-1) 25%, var(--lcd-0)), var(--lcd-0));
+  border: 1px solid var(--lcd-1);
+  border-radius: 9px;
+  padding: 7px 9px;
+  cursor: default;
+  gap: 3px;
+  color: var(--lcd-3);
+}
+.tile:hover:has(.tile-open), .tile:focus-within { border-color: var(--lcd-2); }
+.tile .tt { color: var(--lcd-2); opacity: 1; letter-spacing: .12em; font-weight: normal; }
+.tile .ts { opacity: 1; color: var(--lcd-2); }
+.tile .tv.big { font-size: 1.45em; letter-spacing: 0; }
+.tile .wtime.big { font-size: clamp(24px, 2.45em, 54px); line-height: 1; }
+.tile .row { font-size: .84em; }
+.tile .mti b { color: var(--lcd-3); font-weight: normal; }
+.tile .mw { column-gap: 4px; }
+.tile .mctl button { width: 23px; height: 23px; }
+.tile .mctl svg { width: 13px; height: 13px; }
+.tile .seekb { height: 5px; border-width: 1px; }
+.tile-open { position: absolute; inset: 0; padding: 0; background: none; border: 0; cursor: pointer; }
+.tile .mctl, .tile .seekb { position: relative; z-index: 1; }
+.tile.ed { animation: none; overflow: hidden; }
+.tile.ed .wx { right: 6px; top: 4px; }
+.tile .task-rows { overflow: auto; min-height: 0; scrollbar-width: thin; }
+.task-rows button {
+  width: 100%;
+  margin: 0;
+  min-height: 22px;
+  background: none;
+  color: inherit;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.task-rows button:hover, .task-rows button.sel { background: var(--lcd-2); color: var(--lcd-0); }
+.task-rows .task-add { margin-top: 2px; color: var(--lcd-2); }
+.task-rows .task-add.sel, .task-rows .task-add:hover { color: var(--lcd-0); }
+.bento .tile[data-type="clock"] .wc { justify-content: flex-start; }
+.tile[data-type="clock"] .aclk { width: auto; max-width: 100%; max-height: 78%; }
+.widget-editor, .connection-list { display: grid; gap: 6px; }
+.widget-editor-row, .connection-card {
+  border: 1px solid var(--lcd-1);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: color-mix(in srgb, var(--lcd-1) 13%, var(--lcd-0));
+  color: var(--lcd-3);
+}
+.widget-editor-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.widget-editor-row span { min-width: 0; }
+.widget-catalog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.widget-catalog .screen-button { text-align: left; min-height: 40px; }
+.widget-catalog svg, .connection-card svg { vertical-align: middle; }
+.widget-catalog .ts, .connection-card .ts { color: var(--lcd-2); font-size: .8em; }
+.connection-card p { margin: 6px 0; }
+.connection-card header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.connection-card form { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 8px 0; }
+.connection-card input { background: var(--lcd-0); color: var(--lcd-3); border: 1px solid var(--lcd-1); border-radius: 5px; font: inherit; max-width: 100%; }
+.connection-card a { color: var(--lcd-3); }
+.connection-status { color: var(--lcd-2); }
+.provider-records { padding-left: 1.2em; margin: 8px 0; }
+.provider-records li { padding: 4px 0; overflow-wrap: anywhere; }
+.slot.open, .tray { height: 235px; }
+.tray { padding: 86px 24px 20px; }
+.dockrow { height: 128px; grid-template-columns: 5fr 3fr; }
+.qg .kk.off { visibility: hidden; }
+.hint { color: #b7c3bb; opacity: 1; font-size: 15px; }
+@media (prefers-reduced-motion: reduce) {
+  .slot, .hdr .isl { transition: none; }
+  .gl { animation: none !important; }
+}
+.ttl:disabled { opacity: 1; }
+.hdr .mq { font-size: .76em; }
+.hdr .ti {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+}
+.lcd { height: 386px; }
+.qg { grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(0, 1fr); }
+.qg .kk .g1 { flex-direction: row; gap: 5px; }
+.qg .kk small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-rows > .ts { padding: 3px 6px; }
+button.pill { background: none; color: var(--lcd-2); font-family: inherit; }
+button.pill.on, button.pill:hover { color: var(--lcd-0); background: var(--lcd-2); }
+.connection-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.connection-list .connection-card:last-child { grid-column: 1 / -1; }
+.connection-list .connection-card header { flex-wrap: wrap; }
+.connection-card small { font-size: .73em; }
+.connection-card svg, .widget-catalog svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
