@@ -26,37 +26,187 @@ function registerDashboardWidget(id, {name, icon, views, render}) {
 }
 
 const wgList = () => S.wg || WGD;
-const MI = {prev:"previ",play:"playi",pause:"pausei",next:"nexti"};
-function clkSvg(){const d=new Date(),s=d.getSeconds(),mi=d.getMinutes()+s/60,hr=d.getHours()%12+mi/60,tr=a=>`transform="rotate(${a.toFixed(1)} 50 50)"`,t=[...Array(12)].map((_,i)=>{const a=i*Math.PI/6,r1=i%3?40:35;return`<line x1="${(50+Math.sin(a)*r1).toFixed(1)}" y1="${(50-Math.cos(a)*r1).toFixed(1)}" x2="${(50+Math.sin(a)*45).toFixed(1)}" y2="${(50-Math.cos(a)*45).toFixed(1)}"/>`}).join("");return`<svg class="aclk" viewBox="0 0 100 100"><circle class="rim" cx="50" cy="50" r="48"/><g class="tk">${t}</g><line class="hh" ${tr(hr*30)} x1="50" y1="50" x2="50" y2="27"/><line class="mh" ${tr(mi*6)} x1="50" y1="50" x2="50" y2="14"/><line class="sh" ${tr(s*6)} x1="50" y1="57" x2="50" y2="10"/><circle class="cp" cx="50" cy="50" r="3.5"/></svg>`}
-function clkTick(){const d=new Date(),s=d.getSeconds(),m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;document.querySelectorAll(".aclk").forEach(e=>{const r=(c,a)=>{const l=e.querySelector(c);if(l)l.setAttribute("transform",`rotate(${a.toFixed(1)} 50 50)`)};r(".hh",h*30);r(".mh",m*6);r(".sh",s*6)});document.querySelectorAll(".wtime").forEach(e=>e.textContent=p2(d.getHours())+":"+p2(d.getMinutes()));document.querySelectorAll(".wdate").forEach(e=>e.textContent=d.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"}));document.querySelectorAll(".seekb i").forEach(e=>{e.style.width=(musDur()?musPos()/musDur()*100:0)+"%"})}
-setInterval(clkTick,500);
-const mbtn=(k)=>`<button data-mc="${k}" aria-label="${k}">${ic(MI[k==="play"&&S.mu.play?"pause":k])}</button>`;
-function wgBody(t,v,w,h){if(widgetRenderers[t])return widgetRenderers[t](v,w,h);const d=new Date(),dt=d.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
- if(t==="clock"){if(v===1)return[`<div class="tv wtime big">${p2(d.getHours())}:${p2(d.getMinutes())}</div><div class="ts">Ortszeit</div>`,"clock:0"];if(v===2)return[`<div class="tv wtime">${p2(d.getHours())}:${p2(d.getMinutes())}</div>`,"clock:0"];return[`<div class="wc">${clkSvg()}${h>=2?`<div class="ts wdate">${dt}</div>`:""}</div>`,"clock:0"]}
- if(t==="weather"){if(!W.ok)return[`<div class="tv">Ort wählen</div><div class="ts">Wetter einrichten</div>`,"weather"];if(v===1)return[`<div class="tv">${W.t}° ${esc(W.c)}</div>`,"weather"];return[w<2?`<div class="tv big">${W.t}°</div><div class="ts">${esc(W.c)}</div>`:`<div class="wwx">${ic("cloud")}<div><div class="tv big">${W.t}°</div><div class="ts">${esc(W.c)} · ${esc(W.place)}</div></div></div>`,"weather"]}
- if(t==="music"){if(!S.mu.play)return[`<div class="tv">Player öffnen</div><div class="ts">Dateien oder Synth-Demo</div>`,"music"];const tr=cur(),pc=musDur()?musPos()/musDur()*100:0;if(v===1)return[`<div class="mw mini"><div class="mti"><b>${esc(tr.t)}</b></div><div class="mctl">${mbtn("play")}</div></div>`,"music"];return[`<div class="mw"><div class="mti"><b>${esc(tr.t)}</b><span>${esc(tr.a)}</span></div><div class="mctl">${mbtn("prev")}${mbtn("play")}${mbtn("next")}</div><div class="seekb"><i style="width:${pc}%"></i></div></div>`,"music"]}
- if(t==="timer"){const T=S.tm,on=T.act,tx=on?mm(T.left):p2(T.fm)+":00",tot=(T.brk?T.bm:T.fm)*60,fr=on&&tot?Math.max(0,T.left/tot):1;if(v===1)return[`<div class="tv wtim big">${tx}</div><div class="ts">${on?(T.brk?"Pause":"Fokus"):"bereit"}</div>`,"clock:1"];return[`<div class="wring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><circle class="pr" cx="22" cy="22" r="18" style="stroke-dasharray:${(fr*113).toFixed(0)} 113"/></svg><span class="wtim">${tx}</span></div>`,"clock:1"]}
- if(t==="mail")return[`<div class="tv big">${S.mails.filter(m=>m.u).length}</div><div class="ts">Demo · ungelesen</div>`,"mail"];
- if(t==="chat")return[`<div class="tv big">${CHW.reduce((a,c)=>a+c.u,0)+CHD.reduce((a,c)=>a+c.u,0)}</div><div class="ts">Demo · neu</div>`,"chat:0"];
- if(t==="alarm"){const a=S.al.list.filter(x=>x.on)[0];return[`<div class="tv big">${a?p2(a.h)+":"+p2(a.m):"Aus"}</div><div class="ts">Wecker</div>`,"clock:0"]}
- if(t==="notes"){const n=S.notes[0]||{t:""};return[v===1?`<div class="tv big">${S.notes.length}</div><div class="ts">Notizen</div>`:`<div class="tv">${esc((n.t||"").split("\n")[0])}</div><div class="ts">${S.notes.length} Notizen</div>`,"notes"]}
- if(t==="games")return[`<div class="tv big">${SN.best||0}</div><div class="ts">Snake Best</div>`,"games"];
- if(Object.hasOwn(SITES,t)){return[`<div class="wsite"><div class="tv ${v===1?"":"big"}">${WGT[t][0]}</div>${v===1?"":`<div class="ts">Im Browser öffnen</div>`}</div>`,"site:"+t]}
- return["",""]}
+const WIDGET_MAX_COLUMNS = 5, WIDGET_MAX_ROWS = 6;
+const WIDGET_SIZES = [
+  ["1×1","Mini"],["2×1","Breit"],["2×2","Kompakt"],["3×2","Groß"],
+  ["5×1","Leiste"],["2×4","Hoch"],["4×3","Übersicht"],["5×6","Maximal"]
+];
 
-function widgetContent(id, view, width, height, preview = false) {
-  if (id!=="tasks") return wgBody(id,view,width,height);
-  const open = S.todos.filter(task => !task.d).length;
-  if (view===1||preview) return [`<div class="tv big">${open}</div><div class="ts">offene Aufgaben</div>`,"todo"];
-  return [`<div class="task-rows">${open===0?'<div class="ts">Keine offenen Aufgaben</div>':""}${S.hmx.map((x,n) =>
-    `<button data-wa="task" data-i="${n}" class="${x.k==="new"?"task-add ":""}${n===S.sel?"sel":""}"${x.k==="t"?` aria-label="${esc(x.txt)} abhaken"`:""}>${x.k==="new"?"+ Neue Aufgabe":"□ "+esc(x.txt)}</button>`
-  ).join("")}</div>`,""];
+function clkSvg() {
+  const ticks=Array.from({length:12},(_,i)=>
+    `<path d="M50 7V${i%3?11:15}" transform="rotate(${i*30} 50 50)"/>`
+  ).join("");
+  return `<svg class="aclk" viewBox="0 0 100 100" aria-hidden="true">
+    <circle class="rim" cx="50" cy="50" r="48"/><g class="tk">${ticks}</g>
+    <line class="hh" x1="50" y1="50" x2="50" y2="27"/>
+    <line class="mh" x1="50" y1="50" x2="50" y2="14"/>
+    <line class="sh" x1="50" y1="57" x2="50" y2="10"/>
+    <circle class="cp" cx="50" cy="50" r="3.5"/>
+  </svg>`;
+}
+
+function widgetClock(view,w,h) {
+  const analog=view===0, date=h>=2||w>=3, seconds=view!==2&&(w>=3||!analog&&w>=2&&h>=3);
+  return `<div class="tile-clock${analog?" analog":""}">
+    ${analog?clkSvg():""}
+    <div><time class="widget-number" data-widget-time="${seconds?"seconds":"minutes"}"></time>
+    ${date?'<div class="widget-caption" data-widget-date></div>':""}</div>
+  </div>`;
+}
+
+function widgetClockTick() {
+  const date=new Date(), sec=date.getSeconds(), min=date.getMinutes()+sec/60, hour=date.getHours()%12+min/60;
+  const time=p2(date.getHours())+":"+p2(date.getMinutes());
+  const day=date.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"short"});
+  for(const node of document.querySelectorAll("[data-widget-time]")){
+    const value=time+(node.dataset.widgetTime==="seconds"?":"+p2(sec):"");
+    if(node.textContent!==value)node.textContent=value;
+    node.dateTime=value;
+  }
+  for(const node of document.querySelectorAll("[data-widget-date]")){
+    if(node.textContent!==day)node.textContent=day;
+  }
+  for(const node of document.querySelectorAll(".aclk")){
+    for(const [hand,angle] of [["hh",hour*30],["mh",min*6],["sh",sec*6]]){
+      node.querySelector("."+hand)?.setAttribute("transform",`rotate(${angle} 50 50)`);
+    }
+  }
+}
+
+function widgetButton(action, label, icon, value="") {
+  return `<button class="widget-button${icon?" icon":""}" type="button" data-widget-action="${action}"
+    data-widget-value="${value}" aria-label="${esc(label)}" title="${esc(label)}">${icon?ic(icon,16):esc(label)}</button>`;
+}
+
+function widgetFocus(timer, view, w, h, desktop=false) {
+  const action=timer.run?"Pausieren":timer.act?"Fortsetzen":"Fokus starten";
+  const wide=w>=2, detailed=h>=2||desktop, dial=view===0&&detailed&&wide;
+  const controls=`<div class="widget-controls">
+    ${widgetButton("focus-toggle",action,timer.run?"pause":"play")}
+    ${timer.act&&(wide||desktop)?widgetButton("focus-reset","Fokus zurücksetzen","reset"):""}
+  </div>`;
+  return `<div class="tile-focus${dial?" with-dial":""}">
+    <div class="focus-readout">
+      ${dial?`<svg class="focus-dial" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18"/><circle class="focus-arc" cx="22" cy="22" r="18" pathLength="100"/></svg>`:""}
+      <div><span class="widget-number" data-focus-time>${mm(timer.act?timer.left:timer.fm*60)}</span>
+      ${detailed?`<div class="widget-caption">${timer.act?(timer.run?(timer.brk?"Pause läuft":"Fokus läuft"):"Angehalten"):"Fokuszeit"}</div>`:""}</div>
+    </div>
+    ${controls}
+    ${detailed&&wide&&!dial?`<progress class="widget-meter" data-focus-progress max="100" value="0" aria-label="Fokusfortschritt"></progress>`:""}
+    ${!timer.act&&(wide&&h>=2||desktop)?`<div class="widget-presets">${[15,25,50].map(n=>widgetButton("focus-preset",`${n} Min`,null,n)).join("")}</div>`:""}
+  </div>`;
+}
+
+function widgetFocusTick(timer) {
+  const total=(timer.brk?timer.bm:timer.fm)*60;
+  const remaining=timer.act&&total?clampN(timer.left/total,0,1):1;
+  for(const element of document.querySelectorAll("[data-focus-time]"))element.textContent=mm(timer.act?timer.left:timer.fm*60);
+  for(const progress of document.querySelectorAll("[data-focus-progress]"))progress.value=(1-remaining)*100;
+  for(const arc of document.querySelectorAll(".focus-arc"))arc.style.strokeDasharray=`${remaining*100} 100`;
+}
+
+function widgetMusic(view,w,h) {
+  const track=cur(), detailed=h>=2&&w>=2, cover=h>=2&&w>=3&&view!==1;
+  const playback=widgetButton("music-toggle",S.mu.play?"Wiedergabe pausieren":"Wiedergabe starten",S.mu.play?"pause":"play");
+  return `<div class="tile-music">
+    ${cover?'<canvas class="widget-cover" width="56" height="56" aria-hidden="true"></canvas>':""}
+    <div class="music-info"><strong class="widget-ellipsis">${esc(track.t)}</strong>
+      ${w>=2||h>=2?`<div class="widget-caption widget-ellipsis">${esc(track.a)}</div>`:""}
+    </div>
+    <div class="widget-controls">${w>=2&&view!==1?widgetButton("music-prev","Vorheriger Titel","prev"):""}
+      ${playback}${w>=2&&view!==1?widgetButton("music-next","Nächster Titel","next"):""}
+    </div>
+    ${detailed?`<input type="range" min="0" max="100" value="0" class="widget-seek" aria-label="Wiedergabeposition" data-widget-seek>
+      <div class="widget-controls music-files">${widgetButton("music-files","Dateien","folder")}</div>`:""}
+  </div>`;
+}
+
+function widgetWeather(view,w,h,index) {
+  if(!W.ok){
+    if(w<2) return `<div class="weather-empty"><span class="widget-caption">Kein Ort</span>${widgetButton("open-weather","Ort wählen","loc")}</div>`;
+    return `<form class="widget-form" data-inline-widget="weather">
+      <input class="widget-field" id="widget-city-${index}" name="city" aria-label="Wetter-Ort" placeholder="Ort suchen" required maxlength="100">
+      <button class="widget-button icon" type="submit" aria-label="Wetter abrufen">${ic("next",16)}</button>
+    </form>${W.src!=="Demo"?`<div class="widget-caption widget-ellipsis" role="status">${esc(W.src)}</div>`:""}`;
+  }
+  const expanded=w>=2&&h>=2;
+  const detail=expanded&&view!==1;
+  return `<div class="tile-weather"><div class="weather-now">
+    ${w>=2&&view!==1?ic("cloud",26):""}
+    <span class="widget-number">${W.t}°</span>
+    <div class="widget-caption widget-ellipsis">${esc(w>=2?W.place:W.c)}${w>=2?`<br>${esc(W.src.startsWith("Offline")?"Offline":W.c)}`:""}</div>
+    ${w>=2&&S.loc?widgetButton("weather-refresh","Wetter aktualisieren","reload"):""}
+    </div>
+    ${expanded?`<div class="weather-range"><span>Gefühlt <b>${W.ft}°</b></span><span>Min / Max <b>${W.lo}° / ${W.hi}°</b></span>${detail?`<span>Wind <b>${W.w} km/h</b></span>`:""}</div>`:""}
+    ${detail&&h>=3?`<div class="forecast-strip">${W.dd.slice(0,w>=3?5:3).map(([name,hi,lo])=>`<div><span>${esc(name)}</span><b>${hi}°</b><span>${lo}°</span></div>`).join("")}</div>`:""}
+    ${expanded&&W.src!=="Live"?`<small class="widget-caption">${esc(W.src)}</small>`:""}
+  </div>`;
+}
+
+function widgetTasks(view,w,h,index,preview) {
+  const todos=S.todos.map((task,i)=>[task,i]).filter(([task])=>!task.d);
+  const expanded=h>=2&&w>=2, list=view===0&&expanded&&!preview;
+  return `<div class="tile-tasks">
+    ${list?`<div class="task-rows">${todos.length?todos.slice(0,(h-1)*3).map(([task,i],row)=>`<button type="button" class="${row===S.sel?"sel":""}"
+      data-widget-action="task-done" data-widget-value="${i}" aria-label="${esc(task.t)} abhaken" title="${esc(task.t)}"><span aria-hidden="true">□</span> ${esc(task.t)}</button>`
+    ).join(""):'<div class="widget-caption">Keine offenen Aufgaben</div>'}</div>`:
+      `<div class="task-count"><span class="widget-number">${todos.length}</span><span class="widget-caption">offen</span></div>`}
+    ${expanded&&!preview?`<form class="widget-form" data-inline-widget="task">
+      <input class="widget-field" id="widget-task-${index}" name="task" aria-label="Neue Aufgabe" placeholder="Neue Aufgabe" required maxlength="200">
+      <button class="widget-button icon" type="submit" aria-label="Aufgabe hinzufügen">${ic("plus",16)}</button>
+      </form>`:!preview?widgetButton("task-open","Neue Aufgabe","plus"):""}
+  </div>`;
+}
+
+function wgBody(t,v,w,h,index,preview) {
+  if(widgetRenderers[t])return widgetRenderers[t](v,w,h);
+  if(t==="tasks")return [widgetTasks(v,w,h,index,preview),"todo"];
+  if(t==="clock")return [widgetClock(v,w,h),"clock:0"];
+  if(t==="weather")return [widgetWeather(v,w,h,index),"weather"];
+  if(t==="music")return [widgetMusic(v,w,h),"music"];
+  if(t==="timer")return [widgetFocus(S.tm,v,w,h),"clock:1"];
+  if(t==="mail")return [`<div class="tv big">${S.mails.filter(m=>m.u).length}</div><div class="ts">Demo · ungelesen</div>`,"mail"];
+  if(t==="chat")return [`<div class="tv big">${CHW.reduce((a,c)=>a+c.u,0)+CHD.reduce((a,c)=>a+c.u,0)}</div><div class="ts">Demo · neu</div>`,"chat:0"];
+  if(t==="alarm"){
+    const alarm=S.al.list.find(x=>x.on);
+    return [`<div class="tv big">${alarm?p2(alarm.h)+":"+p2(alarm.m):"Aus"}</div>`,"clock:0"];
+  }
+  if(t==="notes"){
+    const note=sorted()[0];
+    if(v===0&&w>=2&&h>=2&&!preview){
+      return [`<textarea class="widget-field widget-note" id="widget-note-${index}" data-widget-note="${note?.[1]??-1}"
+        aria-label="Notiz bearbeiten" placeholder="Notiz schreiben …" spellcheck="true">${esc(note?.[0].t||"")}</textarea>`,"notes"];
+    }
+    const content=v===1?`<div class="tv big">${S.notes.length}</div><div class="ts">Notizen</div>`:
+      `<div class="widget-caption widget-ellipsis">${esc(note?.[0].t.split("\n")[0]||"Keine Notizen")}</div>`;
+    return [`<div class="tile-notes">${content}
+      <div class="widget-controls">${widgetButton("note-new","Neue Notiz","plus")}
+      ${note&&w>=2?widgetButton("note-open","Letzte Notiz bearbeiten","note",note[1]):""}</div></div>`,"notes"];
+  }
+  if(t==="games")return [`<div class="tv big">${SN.best||0}</div><div class="ts">Snake Best</div>`,"games"];
+  if(Object.hasOwn(SITES,t))return [`<div class="wsite"><div class="tv ${v===1?"":"big"}">${WGT[t][0]}</div>${v===1?"":'<div class="ts">Im Browser öffnen</div>'}</div>`,"site:"+t];
+  return ["",""];
+}
+
+function widgetTick() {
+  widgetClockTick();
+  widgetFocusTick(S.tm);
+  const duration=musDur(), position=duration?musPos()/duration:0;
+  for(const range of document.querySelectorAll("[data-widget-seek]")){
+    if(document.activeElement!==range)range.value=position*100;
+  }
+  for(const bar of document.querySelectorAll(".seekb i"))bar.style.width=position*100+"%";
+}
+
+function paintWidgetDetails(root) {
+  widgetTick();
+  for(const cover of root.querySelectorAll(".widget-cover"))drawCover(cover,cur());
 }
 
 function widgetCatalog() {
   return `<div class="widget-catalog" aria-label="Widget-Auswahl">${Object.entries(WGT).map(([id,[name,glyph]]) => {
     const [,w,h,view] = WGD.find(item => item[0]===id)||[id,2,1,0];
-    const [preview] = widgetContent(id,view,w,h,true);
+    const [preview] = wgBody(id,view,w,h,"sample-"+id,true);
     return `<div class="widget-sample">
       <div class="tt">${ic(glyph,16)} ${esc(name)}</div>
       <span class="sample-add" aria-hidden="true">+</span>
@@ -72,17 +222,22 @@ function homeR() {
   if (S.sel>=S.hmx.length) S.sel=0;
   if (S.wadd) return widgetCatalog();
 
-  const hint = S.wge ? '<p class="widget-edit-hint">Kachel ziehen zum Verschieben · Ecke ziehen für die Größe</p>' : "";
+  const hint = S.wge ? '<p class="widget-edit-hint">Am Griff verschieben · an der Ecke skalieren · im Menü Größe wählen</p>' : "";
   return hint+`<div class="bento">${layout.map(([id,w,h,view],i) => {
-    const [name,glyph] = WGT[id], [body,target] = widgetContent(id,view,w,h);
-    const contents = S.wge ? `
-      <div class="widget-preview" inert>${body}</div>
+    const [name,glyph] = WGT[id], [body,target] = wgBody(id,view,w,h,i);
+    const inline = ["tasks","weather","music","timer","notes","clock"].includes(id);
+    const tools = S.wge ? `
       <button class="wx" data-wa="del" data-i="${i}" aria-label="${esc(name)} entfernen" title="Entfernen">×</button>
       <button class="widget-options" data-wa="options" data-i="${i}" aria-label="${esc(name)} anpassen" title="Ansicht, Größe oder Reihenfolge ändern" aria-haspopup="dialog">…</button>
       <span class="rz" data-widget-resize title="Ziehen zum Ändern der Größe" aria-hidden="true"></span>
-    ` : body+(target?`<button class="tile-open" data-widget-go="${target}" aria-label="${esc(name)} öffnen"></button>`:"");
-    return `<section class="tile${S.wge?" ed":""}" data-type="${id}" data-rows="${h}" data-wi="${i}" style="grid-column:span ${w};grid-row:span ${h}">
-      <div class="tt">${ic(glyph)} ${esc(name)}</div>${contents}
+    ` : "";
+    const editGrip = S.wge?'<span class="widget-drag-grip" data-widget-drag title="Ziehen zum Verschieben" aria-hidden="true">⠿</span>':"";
+    const desktop = !S.wge&&(id==="clock"||id==="timer")?widgetButton("desktop",TAURI?"Als Desktop-Widget öffnen":"Separates Widget-Fenster ansehen","pin",id):"";
+    const shortcut = !S.wge&&target?`<button class="${inline?"widget-open":"tile-open"}" data-widget-go="${target}" aria-label="${esc(name)} öffnen" title="${esc(name)} öffnen">${inline?"↗":""}</button>`:"";
+    return `<section class="tile${S.wge?" ed":""}" data-type="${id}" data-cols="${w}" data-rows="${h}" data-wi="${i}" style="grid-column:span ${w};grid-row:span ${h}">
+      <header class="tt">${editGrip}${ic(glyph)} <span>${esc(name)}</span>${desktop}${inline?shortcut:""}</header>
+      <div class="widget-preview"${S.wge?" inert":""}>${body}</div>
+      ${!inline?shortcut:""}${tools}
     </section>`;
   }).join("")||'<p style="grid-column:1/-1">Dein Dashboard ist leer. Füge über „Widgets bearbeiten“ Kacheln hinzu.</p>'}</div>`;
 }
@@ -138,8 +293,9 @@ function openWidgetMenu(index, x, y) {
   menu.innerHTML=`<h2>${esc(name)}</h2>
     <div class="widget-fields">
       ${views.length>1?`<label>Ansicht <select data-widget-attribute="3">${options(views.map((view,i)=>[i,view]),v)}</select></label>`:""}
-      <label>Breite <select data-widget-attribute="1">${options(numbers(5),w)}</select></label>
-      <label>Höhe <select data-widget-attribute="2">${options(numbers(4),h)}</select></label>
+      <label>Format <select data-widget-size>${options([["custom","Individuell"],...WIDGET_SIZES.map(([size,label])=>[size,`${label} · ${size}`])],WIDGET_SIZES.some(([size])=>size===`${w}×${h}`)?`${w}×${h}`:"custom")}</select></label>
+      <label>Breite <select data-widget-attribute="1">${options(numbers(WIDGET_MAX_COLUMNS),w)}</select></label>
+      <label>Höhe <select data-widget-attribute="2">${options(numbers(WIDGET_MAX_ROWS),h)}</select></label>
     </div>
     <div class="widget-commands">
       <button class="screen-button" data-wa="up" data-i="${index}"${index===0?" disabled":""}>Nach vorne</button>
@@ -190,11 +346,21 @@ document.addEventListener("click",event => {
     else openT(target);
     return;
   }
-  const media = event.target.closest("[data-mc]");
-  if (media) {
-    if (media.dataset.mc==="play") musToggle();
-    else musNext(media.dataset.mc==="next"?1:-1);
-    render();
+  if(isDesktopWidget)return;
+  const inline=event.target.closest("[data-widget-action]");
+  if(inline){
+    const value=inline.dataset.widgetValue, action=inline.dataset.widgetAction;
+    if(action.startsWith("focus-"))focusAction(widgetFocusAction(action,value));
+    else if(action==="desktop")openDesktopWidget(value);
+    else if(action==="task-done"){const todo=S.todos[+value];if(todo)togTodo(todo);save();render();}
+    else if(action==="task-open"){go("todo");S.adding=1;S.focusId="fTodo";render();}
+    else if(action==="open-weather"){go("weather");S.wcity=1;S.focusId="fCity";render();}
+    else if(action==="weather-refresh"&&S.loc)wxFetch(S.loc.lat,S.loc.lon,S.loc.name);
+    else if(action==="music-toggle"){musToggle();render();}
+    else if(action==="music-prev"||action==="music-next"){musNext(action==="music-next"?1:-1);render();}
+    else if(action==="music-files")$("fileIn").click();
+    else if(action==="note-new")newNote();
+    else if(action==="note-open"){S.ni=+value;go("note");}
     return;
   }
   const button = event.target.closest("[data-wa]");
@@ -243,10 +409,48 @@ document.addEventListener("click",event => {
   }
 });
 
+document.addEventListener("submit",event=>{
+  const form=event.target, kind=form.dataset.inlineWidget;
+  if(!kind)return;
+  event.preventDefault();
+  const field=form.elements[kind==="task"?"task":"city"], value=field.value.trim();
+  if(!value)return;
+  field.value="";
+  if(kind==="weather"){wxSearch(value);return}
+  S.todos.push({t:value,d:0});
+  S.focusId=field.id;
+  save();
+  render();
+});
+document.addEventListener("input",event=>{
+  const field=event.target;
+  if(!field.matches("[data-widget-note]"))return;
+  const index=+field.dataset.widgetNote;
+  if(S.notes[index])S.notes[index].t=field.value;
+  else if(field.value.trim()){
+    S.notes.unshift({t:field.value,pin:0});
+    field.dataset.widgetNote=0;
+  }
+  save();
+});
 document.addEventListener("change",event => {
+  if(event.target.matches("[data-widget-seek]")){
+    musSeek(+event.target.value/100);
+    return;
+  }
   const menu=event.target.closest("#widget-menu"), field=event.target.dataset.widgetAttribute;
-  if (!menu||field===undefined) return;
-  updateWidgetLayout(layout => { layout[+menu.dataset.index][+field]=+event.target.value; });
+  if (!menu) return;
+  if (event.target.hasAttribute("data-widget-size")&&event.target.value!=="custom") {
+    const [w,h]=event.target.value.split("×").map(Number);
+    updateWidgetLayout(layout => { [layout[+menu.dataset.index][1],layout[+menu.dataset.index][2]]=[w,h]; });
+    menu.querySelector('[data-widget-attribute="1"]').value=w;
+    menu.querySelector('[data-widget-attribute="2"]').value=h;
+  } else if (field!==undefined) {
+    updateWidgetLayout(layout => { layout[+menu.dataset.index][+field]=+event.target.value; });
+    const [,w,h]=wgList()[+menu.dataset.index];
+    const size=`${w}×${h}`;
+    menu.querySelector("[data-widget-size]").value=WIDGET_SIZES.some(([key])=>key===size)?size:"custom";
+  }
   render();
 });
 
@@ -263,7 +467,8 @@ document.addEventListener("pointerdown",event => {
   if (!tile||widgetGesture||event.button!==0||event.target.closest("button")) return;
 
   const grid=tile.parentElement, view=$("v"), index=+tile.dataset.wi;
-  const [,width,height]=wgList()[index], resizing=!!event.target.closest("[data-widget-resize]");
+  const [id,width,height,variant]=wgList()[index], resizing=!!event.target.closest("[data-widget-resize]");
+  if (event.pointerType==="touch"&&!resizing&&!event.target.closest("[data-widget-drag]")) return;
   const style=getComputedStyle(grid), scale=grid.getBoundingClientRect().width/grid.offsetWidth;
   const column=parseFloat(style.gridTemplateColumns)+parseFloat(style.columnGap);
   const row=parseFloat(style.gridAutoRows)+parseFloat(style.rowGap);
@@ -303,11 +508,18 @@ document.addEventListener("pointerdown",event => {
     if (!moved&&Math.hypot(dx,dy)<5) return;
     moved=true;
     if (resizing) {
-      nextWidth=clampN(width+Math.round(dx/column),1,5);
-      nextHeight=clampN(height+Math.round(dy/row),1,4);
-      tile.style.gridColumn=`span ${nextWidth}`;
-      tile.style.gridRow=`span ${nextHeight}`;
+      const w=clampN(width+Math.round(dx/column),1,WIDGET_MAX_COLUMNS);
+      const h=clampN(height+Math.round(dy/row),1,WIDGET_MAX_ROWS);
+      if (w===nextWidth&&h===nextHeight) return;
+      nextWidth=w;
+      nextHeight=h;
+      tile.style.gridColumn=`span ${w}`;
+      tile.style.gridRow=`span ${h}`;
+      tile.dataset.cols=w;
+      tile.dataset.rows=h;
+      tile.querySelector(".widget-preview").innerHTML=wgBody(id,variant,w,h,index)[0];
       tile.classList.add("is-resizing");
+      paintWidgetDetails(tile);
       return;
     }
     tile.classList.add("is-dragging");

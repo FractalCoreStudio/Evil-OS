@@ -28,7 +28,7 @@ const qb=(ic,l,f,on)=>({ic,l,f,on});let QC=[];
 function qcFor(){const s=S.scr,T=TABS[s],tabs=()=>T?T.n.map((n,i)=>qb(n[1],n[0],()=>{S[T.k]=i;S.sel=0;S.wmore=-1;S.wdd=0},S[T.k]===i&&!(s==="weather"&&(S.wmore>=0||S.wdd)))):[];let a=[];
 if(s==="home")a=[qb("todo","Aufgabe",()=>{go("todo");S.adding=1;S.focusId="fTodo"}),qb("note","Notiz",newNote),qb("alarm","Wecker",()=>openT("clock:0")),qb("timer","Timer",()=>openT("clock:1")),qb("music","Musik",()=>go("music")),qb("cloud","Wetter",()=>go("weather"))];
 else if(s==="clock"){a=tabs();if(S.ct===0)a.push(qb("plus","Wecker",alAdd),qb("play","Ton test",()=>playTone(S.al.tone,S.al.vol,1)),qb("trash","Alle aus",()=>S.al.list.forEach(x=>x.on=0)));
-else if(S.ct===1)a.push(qb(S.tm.act&&S.tm.run?"pause":"play",S.tm.act?(S.tm.run?"Pause":"Weiter"):"Start",()=>{S.tm.act?S.tm.run=!S.tm.run:tmStart()}),qb("stop","Stopp",()=>{S.tm.act=0;S.tm.run=0}),qb("plus","Pause",()=>{S.tm.hb=S.tm.hb?0:1;S.tm.bm=S.tm.bm||5},S.tm.hb));
+else if(S.ct===1)a.push(qb(S.tm.act&&S.tm.run?"pause":"play",S.tm.act?(S.tm.run?"Pause":"Weiter"):"Start",tmToggle),qb("stop","Stopp",tmStop),qb("plus","Pause",()=>{S.tm.hb=S.tm.hb?0:1;S.tm.bm=S.tm.bm||5},S.tm.hb));
 else a.push(qb(S.sw.run?"pause":"play",S.sw.run?"Stopp":"Start",clockOk),qb("timer","Runde",()=>{if(S.sw.run)S.sw.laps.unshift(swT())}),qb("trash","Reset",()=>{if(!S.sw.run){S.sw.acc=0;S.sw.laps=[]}}))}
 else if(s==="todo")a=[qb("plus","Neu",()=>{S.adding=1;S.focusId="fTodo"}),qb("trash","Räumen",()=>{S.todos=S.todos.filter(t=>!t.d)})];
 else if(s==="notes"){a=tabs();if(!S.ntab)a.push(qb("plus","Neu",newNote),qb("pin","Pin",()=>{if(S.sel>0){const n=sorted()[S.sel-1][0];n.pin=n.pin?0:1}}))}
@@ -67,13 +67,15 @@ function dockUpd() {
 }
 function xdUpd(){const d=new Date(),tr=S.mu.play?cur():null,un=CHW.reduce((a,c)=>a+c.u,0)+S.mails.filter(m=>m.u).length,dn=CHD.reduce((a,c)=>a+c.u,0);
 void `<div class="xt">${p2(d.getHours())}:${p2(d.getMinutes())}</div><div class="xs">${["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.</div>`+(tr?`<div class="xs">♪ ${esc(tr.t.slice(0,18))}</div><canvas id="xv" width="128" height="22"></canvas>`:`<div class="xs">☁ ${W.t}° ${esc(W.c)}</div><div class="xs">${stars()}</div>`)+`<div class="xs">✉ ${un} · ☊ ${dn}</div>`}
-function render(){if(S.scr==="home"&&widgetGesture)return;const c=SC[S.scr],v=$("v"),html=c.r(),ae=document.activeElement,keep=ae&&v.contains(ae)&&ae.classList&&ae.classList.contains("fld")?{id:ae.id,val:ae.value,s:ae.selectionStart,e:ae.selectionEnd}:null,st=scrEl().scrollTop,sr=c.sr||dsr(),m=lab(c.ol),r=lab(sr[0]);
+function render(){if(S.scr==="home"&&widgetGesture)return;const c=SC[S.scr],v=$("v"),html=c.r(),ae=document.activeElement,keep=ae&&v.contains(ae)&&ae.classList&&ae.matches(".fld,.widget-field")?{id:ae.id,val:ae.value,s:ae.selectionStart,e:ae.selectionEnd}:null,st=scrEl().scrollTop,sr=c.sr||dsr(),m=lab(c.ol),r=lab(sr[0]);
 $("t").textContent=(S.hist.length?"‹ ":"")+(S.scr==="home"&&S.wge?(S.wadd?"Widget hinzufügen":"Widgets bearbeiten"):lab(c.t));
 $("t").classList.toggle("bk",S.hist.length>0);
 $("t").disabled=!S.hist.length;
 const actions=$("screen-actions"), nextActions=S.scr==="home"?dashboardActions():"";
 if(actions.dataset.content!==nextActions){actions.innerHTML=nextActions;actions.dataset.content=nextActions}
 v.innerHTML=html;
+if(S.scr==="home")paintWidgetDetails(v);
+publishDesktopFocus();
 if(keep){const e=$(keep.id);if(e){e.value=keep.val;e.focus();try{e.setSelectionRange(keep.s,keep.e)}catch(x){}}}
 if(S.scr==="mailnew"&&!keep){const b=$("fMBody");if(b&&S.mdr&&S.mdr.body)b.value=S.mdr.body}
 scrEl().scrollTop=st;scrEl().onscroll=thumb;

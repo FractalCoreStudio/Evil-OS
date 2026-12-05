@@ -12,11 +12,44 @@ if(t.act)return`<div class="c">${t.brk?"Pause":"Fokus"} · Runden ${t.n}</div><d
 const sel=f=>S.tm.fs===f;
 return`<div class="big al">${dgS(0,sel(0),p2(t.fm))}<span style="font-size:.4em"> min Fokus</span></div><div class="c" style="line-height:2.2">${t.hb?dgS(1,sel(1),p2(t.bm))+" min Pause "+btn("✕",'data-tm="nobreak"'):btn("Pause",'data-f="1"',sel(1),"plus")} ${btn("Start",'data-f="2"',sel(2),"play")}</div>`}
 function tmAdj(d){const t=S.tm;if(t.fs===0)t.fm=clamp(t.fm+d,1,180);else if(t.fs===1&&t.hb)t.bm=clamp(t.bm+d,0,60)}
-function tmStart(){const t=S.tm;t.act=1;t.run=1;t.brk=0;t.left=t.fm*60}
+function tmStart(){
+  const t=S.tm;
+  Object.assign(t,{act:1,run:1,brk:0,left:t.fm*60,end:Date.now()+t.fm*60000});
+}
+function tmToggle(){
+  const t=S.tm;
+  if(!t.act){tmStart();return}
+  if(t.run)t.left=Math.max(1,Math.ceil((t.end-Date.now())/1000));
+  else t.end=Date.now()+t.left*1000;
+  t.run=!t.run;
+}
+function tmStop(){Object.assign(S.tm,{act:0,run:0,brk:0,left:0,end:0})}
+function tmTick(){
+  const t=S.tm;
+  if(!t.act||!t.run)return false;
+  t.left=Math.max(0,Math.ceil((t.end-Date.now())/1000));
+  if(t.left)return false;
+  playTone(0,S.rv,1);
+  if(t.brk){
+    tmStop();
+    notify({kind:"timer",ico:"timer",t:"Pause vorbei",ol:"OK"});
+  } else {
+    t.n++;
+    feed();
+    if(t.hb&&t.bm>0){
+      Object.assign(t,{brk:1,left:t.bm*60,end:Date.now()+t.bm*60000});
+      notify({kind:"timer",ico:"timer",t:"Fokus geschafft",x:"Pause "+t.bm+" Min",ol:"OK",go:()=>openT("clock:1")});
+    } else {
+      tmStop();
+      notify({kind:"timer",ico:"timer",t:"Fokus geschafft",x:"Gut gemacht",ol:"OK"});
+    }
+  }
+  return true;
+}
 function swR(){return`<div class="big" style="font-size:4em">${fmt(swT())}</div><div class="c">${btn(S.sw.run?"Stopp":"Start",'data-n="ok"',0,S.sw.run?"pause":"play")}${btn("Runde",'data-sw="lap"')}${btn("Reset",'data-sw="reset"')}</div>`+S.sw.laps.slice(0,3).map((l,i)=>`<div class="row"><span>Runde ${S.sw.laps.length-i}</span><span>${fmt(l)}</span></div>`).join("")}
 function clockOk(){const a=S.al,t=S.tm;
 if(S.ct===0){if(a.li>=0){const x=a.list[a.li];if(x)x.on=!x.on}else if(a.f===5)alAdd();else a.edit=!a.edit}
-else if(S.ct===1){if(t.act)t.run=!t.run;else if(t.fs===2)tmStart();else if(t.fs===1&&!t.hb){t.hb=1;t.bm=t.bm||5;t.edit=1}else t.edit=!t.edit}
+else if(S.ct===1){if(t.act)tmToggle();else if(t.fs===2)tmStart();else if(t.fs===1&&!t.hb){t.hb=1;t.bm=t.bm||5;t.edit=1}else t.edit=!t.edit}
 else{if(S.sw.run){S.sw.acc=swT();S.sw.run=0}else{S.sw.t0=Date.now();S.sw.run=1}}}
 function clockNav(x,y){const a=S.al,t=S.tm;
 if(S.ct===0){if(a.li>=0){if(y<0)a.li=a.li>0?a.li-1:-1;else if(y>0&&a.li<a.list.length-1)a.li++;return}

@@ -41,6 +41,12 @@ scripts/            bundle.py (Einzeldatei)
 
 Wichtig: Die Module sind **klassische Skripte mit gemeinsamem globalem Gültigkeitsbereich**. Die Dateinamen-Nummern bestimmen die Ladereihenfolge. Details in `docs/ARCHITECTURE.md`.
 
+## Widgets
+
+Über **Widgets bearbeiten** lassen sich Kacheln am Griff verschieben und durch Ziehen an der Ecke skalieren. Die Vorschau passt sich beim Ziehen an. Im Kachelmenü gibt es Formatvorlagen und individuelle Größen von einer bis fünf Spalten und einer bis sechs Zeilen.
+
+Aufgaben, Notizen, Musik, Wetter und Fokus haben je nach Größe eigene Bedienelemente auf dem Dashboard. Öffne über das Stecknadel-Symbol an **Uhr** oder **Fokus** ein separates Fenster. In der Tauri-App sind diese Fenster verschieb- und skalierbar. Der Fokus-Timer wird vom Dashboard gesteuert und im separaten Fenster gespiegelt. Die Browser-Vorschau bildet das mit einem zusätzlichen Browserfenster ab.
+
 ## Verbindungen
 
 - **Notion** zeigt die zuletzt bearbeiteten Seiten, die für eine interne Integration mit Lesezugriff freigegeben sind. Die Verbindung findest du unter **Verbindungen → Notion** oder im Notion-Reiter der Notizen.

@@ -26,7 +26,7 @@ todo:{t:"TODO",r:()=>(S.adding?`<input class="fld" id="fTodo" placeholder="Neue 
  ol:()=>S.sel===0?"Neu":"Haken",ok(){if(S.sel===0){S.adding=1;S.focusId="fTodo"}else{const t=S.todos[S.sel-1];if(t)togTodo(t)}},sr:["Räumen",()=>{S.todos=S.todos.filter(t=>!t.d);S.sel=0}],nav(x,y){mv(y,S.todos.length+1)}},
 clock:{t:()=>CT[S.ct][0],r:()=>pills("clock")+[alR,tmR,swR][S.ct](),
  ol:()=>S.ct===0?(S.al.li>=0?"An/Aus":S.al.f===5?"Hinzufügen":S.al.edit?"Fertig":"Ändern"):S.ct===1?(S.tm.act?(S.tm.run?"Pause":"Weiter"):S.tm.fs===2?"Start":S.tm.edit?"Fertig":"Ändern"):(S.sw.run?"Stopp":"Start"),ok:clockOk,
- sr:[()=>S.ct===0&&S.al.li>=0?"Löschen":S.ct===1&&S.tm.act?"Stopp":CT[(S.ct+1)%3][0],()=>{const a=S.al;if(S.ct===0&&a.li>=0){a.list.splice(a.li,1);a.li=a.list.length?Math.min(a.li,a.list.length-1):-1}else if(S.ct===1&&S.tm.act){S.tm.act=0;S.tm.run=0}else{S.ct=(S.ct+1)%3;S.sel=0}}],nav:clockNav},
+ sr:[()=>S.ct===0&&S.al.li>=0?"Löschen":S.ct===1&&S.tm.act?"Stopp":CT[(S.ct+1)%3][0],()=>{const a=S.al;if(S.ct===0&&a.li>=0){a.list.splice(a.li,1);a.li=a.list.length?Math.min(a.li,a.list.length-1):-1}else if(S.ct===1&&S.tm.act){tmStop()}else{S.ct=(S.ct+1)%3;S.sel=0}}],nav:clockNav},
 notes:{t:"NOTIZEN",r:()=>pills("notes")+(S.ntab?providerScreen("notion"):quickR()),
  ol:()=>S.ntab?"":S.sel===0?"Neu":"Öffnen",
  ok(){if(S.ntab)return;if(S.sel===0)newNote();else{S.ni=sorted()[S.sel-1][1];go("note")}},

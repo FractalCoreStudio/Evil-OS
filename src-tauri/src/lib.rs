@@ -1,3 +1,4 @@
+mod desktop_widgets;
 mod integrations;
 
 use tauri::WebviewWindow;
@@ -53,6 +54,9 @@ pub fn run() {
             set_always_on_top,
             minimize_window,
             open_external,
+            desktop_widgets::open_desktop_widget,
+            desktop_widgets::desktop_focus_action,
+            desktop_widgets::desktop_focus_state,
             integrations::integration_snapshot,
             integrations::integration_forget,
         ])
