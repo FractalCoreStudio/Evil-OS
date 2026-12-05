@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "desktop-widgets",
+  "description": "Rechte der eigenständigen Evil-OS-Widgets",
+  "windows": ["widget-clock", "widget-timer"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "core:window:allow-close"
+  ]
+}

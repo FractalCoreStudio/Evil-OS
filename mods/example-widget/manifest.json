@@ -1,0 +1,11 @@
+{
+  "id": "example-widget",
+  "name": "Beispiel-Widget",
+  "version": "0.1.0",
+  "icon": "star",
+  "entry": "main.js",
+  "permissions": ["storage"],
+  "settings": [
+    { "key": "greeting", "label": "Begrüßung", "type": "text", "default": "Hallo" }
+  ]
+}
