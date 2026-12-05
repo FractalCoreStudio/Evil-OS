@@ -4,7 +4,7 @@
 
 Die Vorschau enthält das durchsichtige Gehäuse, das Steuerkreuz, Themes, den ausfahrbaren Launcher und ein konfigurierbares Dashboard. Aufgaben, Notizen, Focus-Timer, lokale Medien, Reader und Rechner sind lokal bedienbar. Wetter lädt nach der Ortswahl und kennzeichnet fehlende oder zwischengespeicherte Daten.
 
-Im Widget-Editor lassen sich Kacheln hinzufügen, sortieren, verkleinern, vergrößern und entfernen. Neue projektinterne Widgets können sich bei der Registry anmelden. Ein Importformat für von Nutzern geteilte Widgets ist eine spätere Ausbaustufe.
+Im Bearbeitungsmodus bleiben die Kacheln auf dem Dashboard. Kacheln ziehen, um sie zu verschieben. Die untere rechte Ecke ziehen, um die Größe zu ändern. Das Kachelmenü bietet dieselben Änderungen per Tastatur. Neue projektinterne Widgets können sich bei der Registry anmelden. Ein Importformat für von Nutzern geteilte Widgets ist eine spätere Ausbaustufe.
 
 ## Verbindungen
 

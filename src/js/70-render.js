@@ -2,11 +2,11 @@
 const dsr=()=>["",noop];
 const SEL0={wachat:()=>CHW[S.wc].m.length-1,dcchat:()=>CHD[S.dcc].m.length-1};
 function cleanNote(){if(S.scr==="note"){const n=S.notes[S.ni];if(n&&!n.t.trim())S.notes.splice(S.ni,1)}if(S.scr==="themeedit"&&S.tprev){S.tprev=null;applyTheme()}}
-function go(s){if(S.pop){S.pop=null;$("pop").classList.remove("on");stopTone();$("gevt").classList.remove("hold")}if(s==="home"){home();return}if(s===S.scr)return;cleanNote();if(S.scr==="home")S.hsel=S.sel;S.qm=0;
+function go(s){closeWidgetMenu();if(S.pop){S.pop=null;$("pop").classList.remove("on");stopTone();$("gevt").classList.remove("hold")}if(s==="home"){home();return}if(s===S.scr)return;cleanNote();if(S.scr==="home")S.hsel=S.sel;S.qm=0;
 if(s==="wacall"){S.callName=S.callTo||CHW[S.wc].n;S.callTo="";S.callT=0}if(s==="wadial")S.dial="";S.adding=s==="todo"?S.adding:0;
 S.hist.push({s:S.scr,sel:S.sel});S.scr=s;S.sel=SEL0[s]?SEL0[s]():0;resetScroll();render();checkProviders()}
-function backN(){cleanNote();const p=S.hist.pop();if(!p)return;S.scr=p.s;S.sel=p.sel;S.adding=0;resetScroll();render()}
-function home(){cleanNote();S.hist=[];S.scr="home";S.sel=0;S.adding=0;S.qm=0;S.wge=0;S.wadd=0;resetScroll();render();checkProviders()}
+function backN(){closeWidgetMenu();cleanNote();const p=S.hist.pop();if(!p)return;S.scr=p.s;S.sel=p.sel;S.adding=0;resetScroll();render()}
+function home(){closeWidgetMenu();cleanNote();S.hist=[];S.scr="home";S.sel=0;S.adding=0;S.qm=0;S.wge=0;S.wadd=0;resetScroll();render();checkProviders()}
 const scrEl=()=>$("v").querySelector(".msgs")||$("v");
 function resetScroll(){$("v").scrollTop=0}
 function thumb(){const v=scrEl(),sb=$("sb"),i=sb.firstChild,sh=v.scrollHeight,ch=v.clientHeight;sb.style.visibility=sh>ch+2?"visible":"hidden";i.style.height=Math.max(12,ch/sh*100)+"%";i.style.top=v.scrollTop/sh*100+"%"}
@@ -48,24 +48,26 @@ return a.slice(0,6).concat([qb("mode","Modus",mode,S.light),qb(S.silent?"mute":"
 function kp(){QC=qcFor();const sig=JSON.stringify(QC.map(x=>x?[x.ic,x.l,!!x.on]:0))+S.light+S.th;if(sig===ksig)return;ksig=sig;
 $("qc").innerHTML=QC.map((x,i)=>x?`<button class="kk ${x.on?"on":""}" data-qc="${i}" aria-label="${esc(x.l)}"><div class="g1">${ic(x.ic)}<small>${esc(x.l)}</small></div></button>`:`<div class="kk off"></div>`).join("")}
 /* Dock: Launcher (zwei Drittel) + Extra-Display (ein Drittel) */
-const DOCK = ["home","todo","notes","clock","music","weather","quick","apps","connections","settings"];
 function dockInit() {
-  $("launch").innerHTML = DOCK.map(id => {
-    const [,label,icon] = A.find(app => app[0]===id)||["apps","Alle Apps","bolt"];
-    const name = id==="connections"?"Konten":label;
-    return `<button class="dk" data-app="${id}" aria-label="${label}"><span class="di">${ic(lab(icon))}</span><small>${name}</small></button>`;
-  }).join("");
+  $("launch").innerHTML = A.map(([id,label,icon]) =>
+    `<button class="dk" data-app="${id}" aria-label="${label}"><span class="di">${ic(lab(icon))}</span><small>${label}</small></button>`
+  ).join("");
 }
 function dockUpd() {
-  $("launch").querySelectorAll(".dk").forEach(button => {
+  $("launch").querySelectorAll(".dk").forEach((button,index) => {
     const active=button.dataset.app===S.scr;
     button.classList.toggle("on",active);
     button.setAttribute("aria-current",active?"page":"false");
+    const icon=lab(A[index][2]);
+    if (button.dataset.icon!==icon) {
+      button.firstElementChild.innerHTML=ic(icon);
+      button.dataset.icon=icon;
+    }
   });
 }
 function xdUpd(){const d=new Date(),tr=S.mu.play?cur():null,un=CHW.reduce((a,c)=>a+c.u,0)+S.mails.filter(m=>m.u).length,dn=CHD.reduce((a,c)=>a+c.u,0);
 void `<div class="xt">${p2(d.getHours())}:${p2(d.getMinutes())}</div><div class="xs">${["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.</div>`+(tr?`<div class="xs">♪ ${esc(tr.t.slice(0,18))}</div><canvas id="xv" width="128" height="22"></canvas>`:`<div class="xs">☁ ${W.t}° ${esc(W.c)}</div><div class="xs">${stars()}</div>`)+`<div class="xs">✉ ${un} · ☊ ${dn}</div>`}
-function render(){const c=SC[S.scr],v=$("v"),html=c.r(),ae=document.activeElement,keep=ae&&v.contains(ae)&&ae.classList&&ae.classList.contains("fld")?{id:ae.id,val:ae.value,s:ae.selectionStart,e:ae.selectionEnd}:null,st=scrEl().scrollTop,sr=c.sr||dsr(),m=lab(c.ol),r=lab(sr[0]);
+function render(){if(S.scr==="home"&&widgetGesture)return;const c=SC[S.scr],v=$("v"),html=c.r(),ae=document.activeElement,keep=ae&&v.contains(ae)&&ae.classList&&ae.classList.contains("fld")?{id:ae.id,val:ae.value,s:ae.selectionStart,e:ae.selectionEnd}:null,st=scrEl().scrollTop,sr=c.sr||dsr(),m=lab(c.ol),r=lab(sr[0]);
 $("t").textContent=(S.hist.length?"‹ ":"")+(S.scr==="home"&&S.wge?(S.wadd?"Widget hinzufügen":"Widgets bearbeiten"):lab(c.t));
 $("t").classList.toggle("bk",S.hist.length>0);
 $("t").disabled=!S.hist.length;

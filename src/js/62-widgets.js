@@ -1,6 +1,5 @@
 /* Widget definitions are built in. Layouts retain the persisted [type, width, height, view] format. */
 const WGD = [["tasks",3,2,0],["clock",2,2,1],["music",2,1,0],["weather",2,1,1],["timer",1,1,1]];
-const WGS = [[1,1],[2,1],[2,2],[3,1],[3,2],[2,3],[5,1]];
 const WGT = {
   tasks:["Aufgaben","todo",["Liste","Fortschritt"]],
   clock:["Uhr","alarm",["Analog","Digital","Minimal"]],
@@ -45,60 +44,113 @@ function wgBody(t,v,w,h){if(widgetRenderers[t])return widgetRenderers[t](v,w,h);
  if(Object.hasOwn(SITES,t)){return[`<div class="wsite"><div class="tv ${v===1?"":"big"}">${WGT[t][0]}</div>${v===1?"":`<div class="ts">Im Browser öffnen</div>`}</div>`,"site:"+t]}
  return["",""]}
 
-function widgetEditButton(action, index, label, name, disabled = false) {
-  return `<button class="screen-button" data-wa="${action}" data-i="${index}" aria-label="${esc(name)}: ${esc(label)}"${disabled?" disabled":""}>${esc(label)}</button>`;
+function widgetContent(id, view, width, height, preview = false) {
+  if (id!=="tasks") return wgBody(id,view,width,height);
+  const open = S.todos.filter(task => !task.d).length;
+  if (view===1||preview) return [`<div class="tv big">${open}</div><div class="ts">offene Aufgaben</div>`,"todo"];
+  return [`<div class="task-rows">${open===0?'<div class="ts">Keine offenen Aufgaben</div>':""}${S.hmx.map((x,n) =>
+    `<button data-wa="task" data-i="${n}" class="${x.k==="new"?"task-add ":""}${n===S.sel?"sel":""}"${x.k==="t"?` aria-label="${esc(x.txt)} abhaken"`:""}>${x.k==="new"?"+ Neue Aufgabe":"□ "+esc(x.txt)}</button>`
+  ).join("")}</div>`,""];
 }
 
-function widgetEditor() {
-  const layout = wgList();
-  if (S.wadd) {
-    return `<div class="widget-catalog">${Object.entries(WGT).map(([id,[name,glyph]]) =>
-      `<button class="screen-button" data-wa="pick" data-t="${id}"${layout.some(w => w[0]===id)?" disabled":""}>${ic(glyph,16)} ${name}</button>`
-    ).join("")}</div>`;
-  }
-  if (!layout.length) return '<p>Dein Dashboard ist leer. Füge Widgets über „Hinzufügen“ hinzu.</p>';
-  return `<div class="widget-editor">${layout.map(([id,w,h,view],i) => {
-    const [name,,views] = WGT[id];
-    return `<div class="widget-editor-row"><span>${name}</span><div class="edit-controls">
-      ${widgetEditButton("up",i,"↑",name,i===0)}
-      ${widgetEditButton("down",i,"↓",name,i===layout.length-1)}
-      ${widgetEditButton("size",i,`${w}×${h}`,name)}
-      ${views.length>1?widgetEditButton("view",i,views[view]||views[0],name):""}
-      ${widgetEditButton("del",i,"Entfernen",name)}
-      </div></div>`;
+function widgetCatalog() {
+  return `<div class="widget-catalog" aria-label="Widget-Auswahl">${Object.entries(WGT).map(([id,[name,glyph]]) => {
+    const [,w,h,view] = WGD.find(item => item[0]===id)||[id,2,1,0];
+    const [preview] = widgetContent(id,view,w,h,true);
+    return `<div class="widget-sample">
+      <div class="tt">${ic(glyph,16)} ${esc(name)}</div>
+      <span class="sample-add" aria-hidden="true">+</span>
+      <div class="widget-preview" inert>${preview}</div>
+      <button class="tile-open" data-wa="pick" data-t="${id}" aria-label="${esc(name)} hinzufügen"></button>
+    </div>`;
   }).join("")}</div>`;
 }
 
 function homeR() {
-  S.hmx = wgList().some(widget => widget[0]==="tasks") ? homeItems() : [];
+  const layout = wgList();
+  S.hmx = layout.some(widget => widget[0]==="tasks") ? homeItems() : [];
   if (S.sel>=S.hmx.length) S.sel=0;
-  if (S.wge) return widgetEditor();
+  if (S.wadd) return widgetCatalog();
 
-  return `<div class="bento">${wgList().map(([id,w,h,view],i) => {
-    const [name,glyph] = WGT[id];
-    let [body,target] = wgBody(id,view,w,h);
-    if (id==="tasks") {
-      const open = S.todos.filter(task => !task.d).length;
-      body = view===1
-        ? `<div class="tv big">${open}</div><div class="ts">offene Aufgaben</div>`
-        : `<div class="task-rows">${open===0?'<div class="ts">Keine offenen Aufgaben</div>':""}${S.hmx.map((x,n) =>
-          `<button data-wa="task" data-i="${n}" class="${x.k==="new"?"task-add ":""}${n===S.sel?"sel":""}"${x.k==="t"?` aria-label="${esc(x.txt)} abhaken"`:""}>${x.k==="new"?"+ Neue Aufgabe":"□ "+esc(x.txt)}</button>`
-        ).join("")}</div>`;
-      target = view===1 ? "todo" : "";
-    }
-    return `<section class="tile" data-type="${id}" data-wi="${i}" style="grid-column:span ${w};grid-row:span ${h}">
-      <div class="tt">${ic(glyph)} ${name}</div>${body}
-      ${target?`<button class="tile-open" data-widget-go="${target}" aria-label="${name} öffnen"></button>`:""}
+  const hint = S.wge ? '<p class="widget-edit-hint">Kachel ziehen zum Verschieben · Ecke ziehen für die Größe</p>' : "";
+  return hint+`<div class="bento">${layout.map(([id,w,h,view],i) => {
+    const [name,glyph] = WGT[id], [body,target] = widgetContent(id,view,w,h);
+    const contents = S.wge ? `
+      <div class="widget-preview" inert>${body}</div>
+      <button class="wx" data-wa="del" data-i="${i}" aria-label="${esc(name)} entfernen" title="Entfernen">×</button>
+      <button class="widget-options" data-wa="options" data-i="${i}" aria-label="${esc(name)} anpassen" title="Ansicht, Größe oder Reihenfolge ändern" aria-haspopup="dialog">…</button>
+      <span class="rz" data-widget-resize title="Ziehen zum Ändern der Größe" aria-hidden="true"></span>
+    ` : body+(target?`<button class="tile-open" data-widget-go="${target}" aria-label="${esc(name)} öffnen"></button>`:"");
+    return `<section class="tile${S.wge?" ed":""}" data-type="${id}" data-rows="${h}" data-wi="${i}" style="grid-column:span ${w};grid-row:span ${h}">
+      <div class="tt">${ic(glyph)} ${esc(name)}</div>${contents}
     </section>`;
-  }).join("")||'<p style="grid-column:1/-1">Füge über „Widgets“ deine erste Kachel hinzu.</p>'}</div>`;
+  }).join("")||'<p style="grid-column:1/-1">Dein Dashboard ist leer. Füge über „Widgets bearbeiten“ Kacheln hinzu.</p>'}</div>`;
 }
 
 function dashboardActions() {
-  if (!S.wge) return `<button class="screen-button" data-wa="edit">Widgets</button>
+  if (!S.wge) return `<button class="screen-button" data-wa="edit">Widgets bearbeiten</button>
     <button class="screen-button" data-screen="connections">Verbindungen</button>`;
-  if (S.wadd) return '<button class="screen-button" data-wa="cancel">Zurück zur Auswahl</button>';
-  return `<button class="screen-button" data-wa="add">+ Hinzufügen</button>
+  if (S.wadd) return '<button class="screen-button" data-wa="cancel">Zurück zum Dashboard</button>';
+  return `<button class="screen-button" data-wa="add">+ Widget hinzufügen</button>
     <button class="screen-button" data-wa="done">Fertig</button>`;
+}
+
+let widgetGesture = null;
+let widgetBoardScroll = 0;
+
+function updateWidgetLayout(change) {
+  const layout = wgList().map(item => item.slice());
+  change(layout);
+  S.wg=layout;
+  save();
+}
+
+function focusWidgetAction(action,index) {
+  const button = Number.isInteger(index)
+    ? document.querySelector(`[data-wa="${action}"][data-i="${index}"]`)
+    : document.querySelector(`#screen-actions [data-wa="${action}"]`);
+  if (!button) return;
+  button.focus({preventScroll:!Number.isInteger(index)});
+}
+
+function closeWidgetMenu(restoreFocus = false) {
+  const menu=$("widget-menu");
+  if (!menu) return false;
+  const tileIndex=+menu.dataset.index;
+  menu.remove();
+  if (restoreFocus) focusWidgetAction(S.wge?"options":"edit",S.wge?tileIndex:undefined);
+  return true;
+}
+
+function openWidgetMenu(index, x, y) {
+  closeWidgetMenu();
+  const layout=wgList(), [id,w,h,v]=layout[index], [name,,views]=WGT[id];
+  const options = (values,selected) => values.map(([value,label]) =>
+    `<option value="${value}"${value===selected?" selected":""}>${esc(label)}</option>`
+  ).join("");
+  const numbers = count => Array.from({length:count},(_,i)=>[i+1,i+1]);
+  const menu=document.createElement("div");
+  menu.className="widget-menu";
+  menu.id="widget-menu";
+  menu.dataset.index=index;
+  menu.setAttribute("role","dialog");
+  menu.setAttribute("aria-label",`${name} anpassen`);
+  menu.innerHTML=`<h2>${esc(name)}</h2>
+    <div class="widget-fields">
+      ${views.length>1?`<label>Ansicht <select data-widget-attribute="3">${options(views.map((view,i)=>[i,view]),v)}</select></label>`:""}
+      <label>Breite <select data-widget-attribute="1">${options(numbers(5),w)}</select></label>
+      <label>Höhe <select data-widget-attribute="2">${options(numbers(4),h)}</select></label>
+    </div>
+    <div class="widget-commands">
+      <button class="screen-button" data-wa="up" data-i="${index}"${index===0?" disabled":""}>Nach vorne</button>
+      <button class="screen-button" data-wa="down" data-i="${index}"${index===layout.length-1?" disabled":""}>Nach hinten</button>
+      <button class="screen-button" data-wa="del" data-i="${index}">Entfernen</button>
+      <button class="screen-button" data-wa="close-menu">Schließen</button>
+    </div>`;
+  document.body.appendChild(menu);
+  menu.style.left=clampN(x,8,Math.max(8,innerWidth-menu.offsetWidth-8))+"px";
+  menu.style.top=clampN(y,8,Math.max(8,innerHeight-menu.offsetHeight-8))+"px";
+  menu.querySelector("select").focus({preventScroll:true});
 }
 
 const SITES = {
@@ -147,47 +199,143 @@ document.addEventListener("click",event => {
   }
   const button = event.target.closest("[data-wa]");
   if (!button) return;
-  const {wa,i,t} = button.dataset;
-  if (wa==="task") { S.sel=+i; act("ok"); return; }
+  const {wa,i,t} = button.dataset, index=+i;
+  if (wa==="task") { S.sel=index; act("ok"); return; }
+  if (wa==="close-menu") { closeWidgetMenu(true); return; }
+  if (wa==="options") {
+    const bounds=button.getBoundingClientRect();
+    openWidgetMenu(index,bounds.left,bounds.bottom+4);
+    return;
+  }
+  closeWidgetMenu();
+  const view=$("v");
   if (wa==="edit") S.wge=1;
   else if (wa==="done") { S.wge=0; S.wadd=0; }
-  else if (wa==="add") S.wadd=1;
-  else if (wa==="cancel") S.wadd=0;
-  else {
-    const layout = wgList().map(item => item.slice());
-    const index = +i;
-    if (wa==="pick") {
-      const preferred = WGD.find(item => item[0]===t);
-      layout.push(preferred?.slice()||[t,2,1,0]);
-      S.wadd=0;
-    } else if (wa==="del") layout.splice(index,1);
-    else if (wa==="size") {
-      const item=layout[index], current=WGS.findIndex(([w,h]) => w===item[1]&&h===item[2]);
-      [item[1],item[2]]=WGS[(current+1)%WGS.length];
-    } else if (wa==="view") {
-      const item=layout[index];
-      item[3]=((item[3]||0)+1)%WGT[item[0]][2].length;
-    } else {
-      const next = index+(wa==="up"?-1:1);
-      [layout[index],layout[next]]=[layout[next],layout[index]];
-    }
-    S.wg=layout;
-    save();
-  }
+  else if (wa==="add") {
+    widgetBoardScroll=view.scrollTop;
+    S.wadd=1;
+  } else if (wa==="cancel") S.wadd=0;
+  else if (wa==="pick") {
+    const widget=WGD.find(item => item[0]===t);
+    updateWidgetLayout(layout => layout.push(widget?.slice()||[t,2,1,0]));
+    S.wadd=0;
+  } else if (wa==="del") updateWidgetLayout(layout => layout.splice(index,1));
+  else if (wa==="up"||wa==="down") updateWidgetLayout(layout => {
+    const next=index+(wa==="up"?-1:1);
+    layout.splice(next,0,...layout.splice(index,1));
+  });
   render();
   checkProviders();
-  const nextIndex=wa==="up"?+i-1:wa==="down"?+i+1:i;
-  const matching=i===undefined?null:document.querySelector(`[data-wa="${wa}"][data-i="${nextIndex}"]:not(:disabled)`);
-  (matching||document.querySelector("#screen-actions button"))?.focus();
+  if (wa==="add") {
+    view.scrollTop=0;
+    view.querySelector("[data-wa=pick]")?.focus({preventScroll:true});
+  } else if (wa==="pick") {
+    const last=wgList().length-1;
+    view.querySelector(`.tile[data-wi="${last}"]`)?.scrollIntoView({block:"nearest"});
+    focusWidgetAction("options",last);
+  } else if (wa==="cancel") {
+    view.scrollTop=widgetBoardScroll;
+    focusWidgetAction("add");
+  } else if (wa==="up"||wa==="down") {
+    focusWidgetAction(S.wge?"options":"edit",S.wge?index+(wa==="up"?-1:1):undefined);
+  } else {
+    focusWidgetAction(S.wge?"add":"edit");
+  }
+});
+
+document.addEventListener("change",event => {
+  const menu=event.target.closest("#widget-menu"), field=event.target.dataset.widgetAttribute;
+  if (!menu||field===undefined) return;
+  updateWidgetLayout(layout => { layout[+menu.dataset.index][+field]=+event.target.value; });
+  render();
 });
 
 document.addEventListener("contextmenu",event => {
-  if (!event.target.closest(".tile[data-wi]")) return;
+  const tile=event.target.closest(".tile[data-wi]");
+  if (!tile) return;
   event.preventDefault();
-  S.wge=1;
-  render();
-  document.querySelector("#screen-actions button")?.focus();
+  openWidgetMenu(+tile.dataset.wi,event.clientX,event.clientY);
 });
+
+document.addEventListener("pointerdown",event => {
+  if (!event.target.closest("#widget-menu")) closeWidgetMenu();
+  const tile=event.target.closest(".tile.ed");
+  if (!tile||widgetGesture||event.button!==0||event.target.closest("button")) return;
+
+  const grid=tile.parentElement, view=$("v"), index=+tile.dataset.wi;
+  const [,width,height]=wgList()[index], resizing=!!event.target.closest("[data-widget-resize]");
+  const style=getComputedStyle(grid), scale=grid.getBoundingClientRect().width/grid.offsetWidth;
+  const column=parseFloat(style.gridTemplateColumns)+parseFloat(style.columnGap);
+  const row=parseFloat(style.gridAutoRows)+parseFloat(style.rowGap);
+  const {pointerId,clientX,clientY}=event;
+  const startScroll=view.scrollTop;
+  let moved=false, drop=null, nextWidth=width, nextHeight=height, frame=0;
+  let x=clientX, y=clientY;
+  const listeners=new AbortController(), {signal}=listeners;
+  widgetGesture=tile;
+  tile.setPointerCapture(pointerId);
+
+  const followPointer=()=>{
+    const dx=(x-clientX)/scale, dy=(y-clientY)/scale+view.scrollTop-startScroll;
+    tile.style.transform=`translate(${dx}px,${dy}px)`;
+    const hit=document.elementFromPoint(x,y)?.closest(".tile.ed");
+    if (hit===drop) return;
+    drop?.classList.remove("is-drop-target");
+    drop=hit||null;
+    drop?.classList.add("is-drop-target");
+  };
+  const scrollAtEdge=()=>{
+    frame=0;
+    const bounds=view.getBoundingClientRect();
+    if (x<bounds.left||x>bounds.right||y<bounds.top-24||y>bounds.bottom+24) return;
+    const before=view.scrollTop;
+    if (y<bounds.top+24) view.scrollTop-=8;
+    else if (y>bounds.bottom-24) view.scrollTop+=8;
+    if (view.scrollTop===before) return;
+    followPointer();
+    frame=requestAnimationFrame(scrollAtEdge);
+  };
+  const move=e=>{
+    if (e.pointerId!==pointerId) return;
+    x=e.clientX;
+    y=e.clientY;
+    const dx=(x-clientX)/scale, dy=(y-clientY)/scale;
+    if (!moved&&Math.hypot(dx,dy)<5) return;
+    moved=true;
+    if (resizing) {
+      nextWidth=clampN(width+Math.round(dx/column),1,5);
+      nextHeight=clampN(height+Math.round(dy/row),1,4);
+      tile.style.gridColumn=`span ${nextWidth}`;
+      tile.style.gridRow=`span ${nextHeight}`;
+      tile.classList.add("is-resizing");
+      return;
+    }
+    tile.classList.add("is-dragging");
+    followPointer();
+    if (!frame) frame=requestAnimationFrame(scrollAtEdge);
+  };
+  const finish=e=>{
+    if (e.pointerId!==pointerId) return;
+    listeners.abort();
+    cancelAnimationFrame(frame);
+    widgetGesture=null;
+    if (e.type==="pointerup"&&moved) {
+      if (resizing && (nextWidth!==width||nextHeight!==height)) {
+        updateWidgetLayout(layout => { [layout[index][1],layout[index][2]]=[nextWidth,nextHeight]; });
+      } else if (!resizing&&drop) {
+        const target=+drop.dataset.wi;
+        updateWidgetLayout(layout => layout.splice(target,0,...layout.splice(index,1)));
+      }
+    }
+    if (S.scr==="home") render();
+  };
+
+  tile.addEventListener("pointermove",move,{signal});
+  for (const type of ["pointerup","pointercancel","lostpointercapture"]) {
+    tile.addEventListener(type,finish,{signal});
+  }
+});
+
 document.addEventListener("pointerdown",event => {
   const bar = event.target.closest(".seekb");
   if (!bar) return;
